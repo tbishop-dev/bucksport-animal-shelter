@@ -1,0 +1,56 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
+  output          = "./client" // <-- THIS PUTS IT RIGHT NEXT TO YOUR SCHEMA
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum PetStatus {
+  AVAILABLE
+  PENDING
+  ADOPTED
+}
+
+enum ApplicationStatus {
+  PENDING
+  REVIEWING
+  APPROVED
+  REJECTED
+}
+
+model Pet {
+  id          String    @id @default(cuid())
+  name        String
+  species     String // e.g., Dog, Cat
+  breed       String
+  age         Int // Age in years or months
+  gender      String
+  size        String // Small, Medium, Large
+  description String
+  imageUrl    String?
+  status      PetStatus @default(AVAILABLE)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  // Links the pet to multiple applications
+  applications Application[]
+}
+
+model Application {
+  id        String @id @default(cuid())
+  firstName String
+  lastName  String
+  email     String
+  phone     String
+  aboutHome String
+
+  status    ApplicationStatus @default(PENDING)
+  createdAt DateTime          @default(now())
+
+  // Links this application directly to a pet
+  petId String
+  pet   Pet    @relation(fields: [petId], references: [id])
+}
